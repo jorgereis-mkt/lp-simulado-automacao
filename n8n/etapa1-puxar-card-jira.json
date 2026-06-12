@@ -1,0 +1,92 @@
+{
+  "name": "LP Simulado - Etapa 1 - Puxar card do Jira",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual-trigger-001",
+      "name": "Clicar pra testar",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "card-id-assignment",
+              "name": "card_id",
+              "value": "MC-1035151",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-card-id-002",
+      "name": "Definir card_id",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "url": "=https://estrategia.atlassian.net/rest/api/3/issue/{{ $json.card_id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendQuery": false,
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "http-jira-003",
+      "name": "Jira: GET issue",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 300],
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "PRECISA_CONFIGURAR",
+          "name": "Jira Basic Auth"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Clicar pra testar": {
+      "main": [
+        [
+          {
+            "node": "Definir card_id",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Definir card_id": {
+      "main": [
+        [
+          {
+            "node": "Jira: GET issue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
