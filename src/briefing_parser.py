@@ -193,6 +193,14 @@ def is_card_matriz(card: dict) -> bool:
     return "[CARD MATRIZ]" in summary.upper() or "CARD MATRIZ" in summary.upper()
 
 
+def _cf_url(card: dict, cf_id: str) -> str | None:
+    """Retorna URL crua de um customfield (string ou None)."""
+    v = card.get("fields", {}).get(cf_id)
+    if isinstance(v, str) and v.startswith("http"):
+        return v.strip()
+    return None
+
+
 def parse_briefing(card: dict) -> dict:
     """Recebe o card Jira completo e devolve campos estruturados.
 
@@ -232,6 +240,12 @@ def parse_briefing(card: dict) -> dict:
         "utms": extract_utms(section),
         "link_pacote": _extract_url_from_label(section, "Link do pacote"),
         "link_artigo": _extract_url_from_label(section, "Link do artigo"),
+        "link_artigo_simulado": _cf_url(card, "customfield_10586")
+            or _extract_url_from_label(section, "Link do artigo"),
+        # [EC] Link Transmissao (YouTube ao vivo da correcao). Usado no botao
+        # "ASSISTIR CORRECAO" da pagina de sucesso quando o simulado tem 1 cargo.
+        # No caso multi-cargo (matriz), o botao aponta pra playlist (Pass 2).
+        "link_transmissao": _cf_url(card, "customfield_10055"),
         "link_whatsapp": _extract_url_from_label(section, "Link do WhatsApp"),
         "duracao_prova": extract_duracao(full),
         "tabela_disciplinas_md": extract_disciplinas(full),

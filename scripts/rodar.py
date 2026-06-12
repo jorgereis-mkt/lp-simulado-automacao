@@ -120,10 +120,21 @@ def main() -> None:
     sucesso_id = sucesso_result.get("id")
 
     alertas = [
-        f"Pagina de SUCESSO: botoes 'ACESSAR SIMULADO' e 'ASSISTIR CORRECAO' com URL placeholder (#) — preencher manualmente",
-        f"Pagina de SUCESSO: 4 sub-cards com mesmo cargo — editar manualmente se for simulado de cargo unico vs multiplos",
         f"LP: BG usando default neutro (nao tem imagem especifica do orgao na biblioteca)",
     ]
+    if not briefing.get("link_transmissao"):
+        alertas.insert(
+            0,
+            "Pagina de SUCESSO: botao 'ASSISTIR CORRECAO' com URL placeholder (#) — "
+            "card sem 'Link Transmissao'; preencher manualmente",
+        )
+    if not briefing.get("link_artigo_simulado") and not briefing.get("link_artigo"):
+        alertas.insert(
+            0,
+            "ATENCAO: campo 'Link artigo Simulado (Jornalismo)' VAZIO no card Jira — "
+            "botao 'ACESSAR SIMULADO' do Sucesso ficou com URL placeholder (#). "
+            "Buscar artigo no blog e preencher manualmente.",
+        )
     if producao:
         alertas.append("Modo PRODUCAO — slug sem prefix de teste; verificar antes de publicar")
 
